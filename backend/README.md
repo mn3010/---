@@ -1,49 +1,50 @@
-# ネコカンくん センサー連携（試験実装）
+# M5Stack 確定回数連携
 
-このフォルダの Java サーバーは、M5Stack からの `POST /contact` を受信し、接触回数を React に渡します。**本番用の認証・運用設定は未実装です。信頼できるローカルネットワークでのみ使用してください。**
+信頼できるローカルネットワーク専用（認証なし）。Java 11以上。
 
 ## 起動
 
-Java 11以上が入ったPC（Ubuntu / Windowsなど）でリポジトリのルートから：
+リポジトリのルートで：
 
-```bash
+```powershell
 javac backend/SensorReceiver.java
 java -cp backend SensorReceiver
 ```
 
-別のターミナルで：
+既定では m5-01 と m5-02 の両方を待ちます。1台で試験する場合：
 
-```bash
-cd frontend
-npm install
-npm run dev -- --host 0.0.0.0
+```powershell
+java -cp backend SensorReceiver m5-01
 ```
 
-タブレットとPCを同じWi-Fiに接続し、タブレットのブラウザで `http://<PCのIPv4アドレス>:5173` を開きます。M5Stackの `SERVER_URL` は `http://<PCのIPv4アドレス>:8000/contact` に変更してください。PCのファイアウォールで必要な通信を許可し、Wi-Fiの端末間通信制限がないか確認してください。
+m5-02だけの試験も同様です。M5StackのSSID、パスワード、端末ID、送信先 http://PCのIPv4:8000/contact を実環境に合わせます。Viteは /api を127.0.0.1:8000へプロキシします。
 
-Viteは `/api` を同じPCの `127.0.0.1:8000` に転送します。Javaが別PCの場合は `SENSOR_SERVER_TARGET=http://<JavaサーバーのIP>:8000 npm run dev` で指定できます。**これはVite開発サーバー用の設定です。ビルド成果物を配信するときは、Webサーバー側にも `/api` のリバースプロキシが必要です。**
+## 計測
 
-## API
+各M5StackでBを押して開始、再度Bを押して終了し、SEND OKを確認します。両方の確定回数が届いてからWeb画面で回答を確定します。Aは確定値の再送です。Bで計測開始時にGET /api/sessionで現在のセッションIDを取得します。終了時とAでの再送時はそのIDを保持します。同じセッション・端末・回数の再送は成功扱いとし、異なる回数の再報告と旧セッションの報告はHTTP 409で拒否します。
 
-- `POST /contact`：M5Stackから `{"contact":true,"button_b":false,"uptime_ms":12345}` を送信
-- `GET /api/status`：現在値と前回のリセット後の累計接触回数 `count` を返す
-- `POST /api/reset`：ランキング画面の「スタートにもどる」で `count` を0にする
+- POST /contact: {"device_id":"m5-01","contact_count":5,"session_id":"取得したUUID"} 。成功時HTTP 200。
+- GET /api/status: countは受信済み端末の合計。connectedは設定した全端末の確定値がそろったことを示し、Wi-Fiの現在の接続状態ではありません。received_devicesとexpected_devicesで進捗を確認できます。既存Reactとの互換性のためcontact/button_bはfalse、recordingはtrue、uptime_msは0です。
+- POST /api/reset: 全端末の確定値を消去し、新しいセッションIDを発行します。ランキングから戻る際に呼ばれます。
 
-Reactでは、ランキング画面の「スタートにもどる」を押すと `/api/reset` を呼び、次の体験のカウントを0にします。スタートボタンではリセットしません。Javaサーバーの起動直後も、接触回数0・計測中の状態で始まります。回答画面の「けってい」で `/api/status` から接触回数を取得して結果に使います。Javaへの通信が失敗した場合や `connected:false` の場合は採点せず、回答画面で再試行を案内します。リセット失敗時はランキング画面で再試行します。通信中のボタン操作は無効になります。Javaコードを変更した後は、古いプロセスを止めて再コンパイル・再起動してください。
+## PowerShellでの試験（2台設定）
 
-```bash
-curl -X POST http://localhost:8000/api/reset
-curl -X POST http://localhost:8000/contact -H 'Content-Type: application/json' -d '{"contact":false,"button_b":false,"uptime_ms":1000}'
-curl -X POST http://localhost:8000/contact -H 'Content-Type: application/json' -d '{"contact":true,"button_b":false,"uptime_ms":1100}'
-curl http://localhost:8000/api/status
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/reset
+$s = Invoke-RestMethod http://localhost:8000/api/session
 ```
 
-上の例では `count` は1になります。連続する `contact:true` の再送や10秒ごとのハートビートは追加カウントされません。
+注意: JSONは device_id, contact_count, session_id の順序で送信するファームウェアを想定しています。PowerShellで厳密な順序を保証するには以下の文字列を使用してください。
 
-## 注意点
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/contact -ContentType application/json -Body ('{"device_id":"m5-01","contact_count":5,"session_id":"' + $s + '"}')
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/contact -ContentType application/json -Body ('{"device_id":"m5-02","contact_count":3,"session_id":"' + $s + '"}')
+Invoke-RestMethod http://localhost:8000/api/status
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/reset
+# 次の送信はHTTP 409になること
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/contact -ContentType application/json -Body ('{"device_id":"m5-01","contact_count":5,"session_id":"' + $s + '"}')
+```
 
-- M5Stackの送信コードは最低100msの送信間隔があるため、その間の短い接触は失われる可能性があります。厳密な採点にはM5Stack側での累計回数の送信を推奨します。
-- センサー状態はJavaプロセスのメモリ上のみで保持され、再起動するとリセットされます。
-- これは1台のM5Stack・1ゲーム進行を前提とする試験実装です。同時接続の複数タブレットによるリセットは想定していません。
-- `button_b` は表示用の状態として保存するだけで、ゲーム制御には利用しません。
-- `connected` は15秒以内のM5Stack受信を目安にした簡易判定です。
+## 制約
+
+新ファームウェア必須。リセット後やサーバー再起動後の旧IDは拒否されます。1ゲームにつき各端末で1回の計測を実施し、両端末の送信後に採点してください。途中でやり直す場合はサーバーをリセットし、両端末で新規計測してください。接続のリアルタイム監視は別途ハートビートが必要です。状態はメモリのみ。旧送信方式には非対応です。mock_sensor.pyは画面確認専用です。
