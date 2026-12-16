@@ -38,7 +38,7 @@ iPad（Safari）
   └─ ランキング保存（LocalStorage）
 ```
 
-M5Stackの接触情報をJavaサーバーから取得します。センサー未接続や通信失敗時は採点せず、再試行を案内します。ランキング終了時のリセットに失敗した場合も再試行が必要です。信頼できるローカルネットワークでのみ使用してください。詳細は [backend/README.md](backend/README.md) を参照してください。
+M5StackのBボタンで確定した接触回数をJavaサーバーから取得します。既定ではm5-01とm5-02の両方の送信が必要です。1台で試験する場合はJavaの起動コマンドの末尾に `m5-01` を追加してください。センサー未接続や通信失敗時は採点せず、再試行を案内します。ランキング終了時のリセットに失敗した場合も再試行が必要です。信頼できるローカルネットワークでのみ使用してください。詳細は [backend/README.md](backend/README.md) を参照してください。
 
 ## 初回セットアップ（Windows PowerShell）
 
@@ -63,7 +63,7 @@ javac backend/SensorReceiver.java
 java -cp backend SensorReceiver
 ```
 
-M5Stackの送信先は `http://<PCのIPv4アドレス>:8000/contact` に設定し、接続を確認してください。
+各M5Stackで異なる端末IDを設定し、Bボタンで計測開始・終了してください。Aボタンは確定値の再送です。M5Stackの送信先は `http://<PCのIPv4アドレス>:8000/contact` に設定し、接続を確認してください。
 
 フロントエンドは別のPowerShellで起動します。
 
