@@ -169,7 +169,7 @@ export default function App() {
       setScreen('result')
     } catch (error) {
       console.warn('Sensor read failed:', error)
-      setSensorError('センサーに接続できません。係の人に知らせて、もう一度けっていを押してください。')
+      setSensorError('計測結果を取得できません。係の人に計測終了・送信を確認してもらい、もう一度けっていを押してください。')
     } finally {
       sensorLock.current = false
       setSensorBusy(false)
