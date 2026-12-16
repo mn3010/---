@@ -5,6 +5,7 @@ export type SensorStatus = {
   button_b: boolean
   count: number
   recording: boolean
+  // All configured devices have sent their final count since reset.
   connected: boolean
   uptime_ms: number
 }
