@@ -2,21 +2,24 @@
 from http.server import HTTPServer, BaseHTTPRequestHandler
 import json
 import time
+from urllib.parse import urlsplit
 
 count = 10
 start_time = time.time()
 
 class SensorHandler(BaseHTTPRequestHandler):
 
-    def send_status(self):
+    def send_status(self, connected=True, expected_devices=None):
         data = {
             "contact": False,
             "button_b": False,
             "count": count,
             "recording": True,
-            "connected": True,
+            "connected": connected,
             "uptime_ms": int((time.time() - start_time) * 1000)
         }
+        if expected_devices is not None:
+            data["expected_devices"] = expected_devices
 
         body = json.dumps(data).encode()
 
@@ -35,7 +38,15 @@ class SensorHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         global count
 
-        if self.path == "/api/reset":
+        url = urlsplit(self.path)
+        if url.path == "/api/start":
+            if url.query not in {"players=1", "players=2"}:
+                self.send_error(400)
+                return
+            count = 0
+            self.send_status(connected=False, expected_devices=int(url.query[-1]))
+
+        elif self.path == "/api/reset":
             count = 0
             self.send_status()
 

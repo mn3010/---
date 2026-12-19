@@ -1,3 +1,5 @@
+export type PlayerCount = 1 | 2
+
 // Requests go through the Vite /api proxy during development.
 // In production, serve /api from the same origin with a reverse proxy.
 export type SensorStatus = {
@@ -8,6 +10,7 @@ export type SensorStatus = {
   // All configured devices have sent their final count since reset.
   connected: boolean
   uptime_ms: number
+  expected_devices?: number
 }
 
 function isSensorStatus(value: unknown): value is SensorStatus {
@@ -33,3 +36,10 @@ async function fetchStatus(url: string, method: 'GET' | 'POST'): Promise<SensorS
 
 export const getSensorStatus = () => fetchStatus('/api/status', 'GET')
 export const resetSensorCount = () => fetchStatus('/api/reset', 'POST')
+
+export async function startSensorSession(players: PlayerCount): Promise<void> {
+  const status = await fetchStatus(`/api/start?players=${players}`, 'POST')
+  if (status.expected_devices !== players || status.connected || status.count !== 0 || !status.recording) {
+    throw new Error('Sensor session not ready')
+  }
+}
