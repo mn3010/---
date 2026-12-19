@@ -9,6 +9,8 @@ import butterflyRight from "../assets/right.png";
 import curtainImage from "../assets/curtain.png";
 import { saveRanking } from "../utils/rankingStorage";
 
+const WHISKER_COUNT = 8;
+
 type Props = {
   answer: number;
   actual: number;
@@ -27,21 +29,15 @@ export default function ResultScreen({
   // 予想回数と実際の接触回数の差
   const difference = Math.abs(answer - actual);
 
-  // 一致率を計算（最大100%）
-  const matchRate =
-    answer === 0 && actual === 0
-      ? 100
-      : Math.round(
-          (Math.min(answer, actual) /
-            Math.max(answer, actual)) * 100
-        );
+  const distanceFromTarget = Math.abs(actual - WHISKER_COUNT);
+  const contactRate = Math.round((Math.max(0, WHISKER_COUNT - distanceFromTarget) / WHISKER_COUNT) * 100);
 
   // ランキングボタンを押したとき
   const handleRankingClick = () => {
     if (curtainClosing) return;
 
-    // 名前・一致率・回答値・実測値を保存
-    const newEntry = saveRanking(nickname, matchRate, answer, actual);
+    // 名前・接触スコア・回答値・実測値を保存
+    const newEntry = saveRanking(nickname, contactRate, answer, actual);
 
     setCurtainClosing(true);
 
@@ -51,17 +47,17 @@ export default function ResultScreen({
     }, 1200);
   };
 
-  // 一致率によって称号を決定
+  // 接触スコアによって称号を決定
   let title: string;
   let titleIcon: string;
 
-  if (matchRate >= 90) {
+  if (contactRate >= 90) {
     title = "ひげマスター！";
     titleIcon = "👑";
-  } else if (matchRate >= 70) {
+  } else if (contactRate >= 70) {
     title = "ひげじょうず！";
     titleIcon = "🌟";
-  } else if (matchRate >= 50) {
+  } else if (contactRate >= 50) {
     title = "ひげみならい！";
     titleIcon = "🐱";
   } else {
@@ -71,7 +67,7 @@ export default function ResultScreen({
 
   // 既存の称号を、ネコカンくんが話す自然な語尾にする
   const catMessage =
-    matchRate < 50
+    contactRate < 50
       ? "もういっかいやってみようニャ！"
       : `${title.replace(/[！!]+$/, "")}だニャ！`;
 
@@ -119,15 +115,15 @@ export default function ResultScreen({
         <span className="party-icon">🎉</span>
       </h1>
 
-      {/* 一致率と称号 */}
+      {/* 接触スコアと称号 */}
       <div className="result-card">
 
         <p className="whisker-text">
-          🐱 きみのねこひげかんかくは…？
+          🐱 ひげのはんのう（{WHISKER_COUNT}ほんがきじゅん）
         </p>
 
         <div className="match-rate">
-          {matchRate}
+          {contactRate}
           <span>%</span>
         </div>
 
