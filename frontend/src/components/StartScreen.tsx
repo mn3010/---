@@ -1,8 +1,13 @@
+import type { PlayerCount } from '../utils/sensorApi'
+
 type Props = {
-  onStart: () => void
+  onStart: (players: PlayerCount) => void
+  busy: boolean
+  transitioning: boolean
+  error: string
 }
 
-export default function StartScreen({ onStart }: Props) {
+export default function StartScreen({ onStart, busy, transitioning, error }: Props) {
   return (
     <section className="start-artwork" aria-label="ネコカン スタート画面">
       <h1 className="visually-hidden">ネコカン</h1>
@@ -22,13 +27,19 @@ export default function StartScreen({ onStart }: Props) {
         <span className="start-cat-eyelid start-cat-eyelid-right" aria-hidden="true" />
       </div>
 
-      <button
-        className="artwork-start-button"
-        type="button"
-        onClick={onStart}
-        aria-label="スタート！"
-        title="スタート！"
-      />
+      <div className="start-modes" role="group" aria-label="人数をえらぶ">
+        <button type="button" disabled={busy || transitioning} onClick={() => onStart(1)}>
+          ひとりであそぶ
+        </button>
+        <button type="button" disabled={busy || transitioning} onClick={() => onStart(2)}>
+          ふたりであそぶ
+        </button>
+      </div>
+      {(busy || error) && (
+        <p className="start-feedback" role={error ? 'alert' : 'status'}>
+          {error || '計測を準備しています…'}
+        </p>
+      )}
     </section>
   )
 }

@@ -51,7 +51,6 @@ body #root .ranking-page { max-height: none; }
 button:not(:disabled) {
   touch-action: manipulation;
 }
-button.artwork-start-button:active:not(:disabled),
 button.name-hotspot:active:not(:disabled),
 button.answer-hotspot:active:not(:disabled) {
   background: radial-gradient(ellipse at center, rgba(100, 60, 20, .22), transparent 72%);

@@ -1,7 +1,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import WindTransitionCanvas from './components/WindTransitionCanvas'
-import { getSensorStatus, resetSensorCount } from './utils/sensorApi'
+import { getSensorStatus, resetSensorCount, startSensorSession, type PlayerCount } from './utils/sensorApi'
 import StartScreen from './components/StartScreen'
 import AnswerScreen  from './components/AnswerScreen'
 import NameScreen from './components/NameScreen'
@@ -100,17 +100,34 @@ export default function App() {
     }
   }, [])
 
-  function startGame() {
-    if (isWindPlaying) return
+  async function startGame(players: PlayerCount) {
+    if (sensorLock.current || isWindPlaying) return
+
+    sensorLock.current = true
+    setSensorBusy(true)
+    setSensorError('')
+    try {
+      await startSensorSession(players)
+    } catch (error) {
+      console.warn('Sensor session start failed:', error)
+      setSensorError('計測を準備できません。係の人に知らせて、もう一度押してください。')
+      return
+    } finally {
+      sensorLock.current = false
+      setSensorBusy(false)
+    }
+
+    setActual(0)
+    setAnswer(null)
+    setPlayerName('')
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setScreen('name')
+      return
+    }
 
     setIsWindPlaying(true)
-    setActual(0)
-    setSensorError('')
-
     // 密度が最大になるタイミングで背後の画面を切り替える
     windTimers.current.push(setTimeout(() => {
-      setAnswer(null)
-      setPlayerName('')
       setScreen('name')
     }, 2760))
 
@@ -230,7 +247,12 @@ export default function App() {
     <main className="nekohan" lang="ja">
       <div className="page">
         {screen === 'start' && (
-          <StartScreen onStart={startGame} />
+          <StartScreen
+            onStart={players => { void startGame(players) }}
+            busy={sensorBusy}
+            transitioning={isWindPlaying}
+            error={sensorError}
+          />
         )}
 
         {(screen === 'answer' || (screen === 'name' && isPageTurning)) && (

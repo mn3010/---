@@ -91,29 +91,64 @@
   to { transform: rotate(7deg); }
 }
 
-/* 背景に描かれた「スタート！」の位置だけをタッチ可能にする */
-.artwork-start-button {
+/* 背景に描かれたスタートボタンに人数の選択肢を重ねる */
+.start-modes {
   position: absolute;
-  left: 35.35%;
-  top: 77.5%;
-  width: 29.3%;
-  height: 12.9%;
+  inset: 77% 25% 8.5%;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2px, .4vw, 6px);
+  padding: clamp(3px, .5vw, 8px);
+  border: clamp(2px, .32vw, 5px) solid #633311;
+  border-radius: 999px;
+  background: #8c4917;
+  box-shadow: 0 4px 0 #4c2c13;
+}
+
+.start-modes button {
+  min-width: 0;
   margin: 0;
-  padding: 0;
+  padding: 0 4px;
   border: 0;
   border-radius: 999px;
-  background: transparent;
-  box-shadow: none;
-  color: transparent;
+  background: linear-gradient(#ffe691, #ffb648);
+  box-shadow: inset 0 0 0 2px #fff0b9;
+  color: #46210d;
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: clamp(12px, min(3.05vw, 5.5vh), 48px);
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
-  z-index: 6;
 }
-.artwork-start-button:hover { background: rgba(255, 240, 120, .12); }
-.artwork-start-button:active { background: rgba(255, 240, 120, .22); }
-.artwork-start-button:focus-visible {
-  outline: 5px solid #1566b0;
-  outline-offset: 4px;
+.start-modes button + button { background: linear-gradient(#fff3be, #ffc568); }
+.start-modes button:hover:not(:disabled) { filter: brightness(1.07); }
+.start-modes button:active:not(:disabled) { filter: brightness(.92); }
+.start-modes button:disabled { cursor: wait; filter: saturate(.55); }
+.start-modes button:focus-visible {
+  outline: 3px solid #1566b0;
+  outline-offset: 1px;
+}
+
+.start-feedback {
+  position: absolute;
+  inset: auto 8% 1% 8%;
+  z-index: 7;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #fff5d8;
+  color: #46210d;
+  text-align: center;
+  font-size: clamp(12px, min(1.8vw, 3vh), 22px);
+}
+
+@media (orientation: portrait) {
+  .start-modes { inset-inline: 12%; }
 }
 
 .visually-hidden {
@@ -129,7 +164,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .artwork-start-button { transition: none; }
   .start-cat-pupil, .start-cat-tail, .start-cat-eyelid::after { animation: none; }
   .start-cat-pupil { transform: translateX(0); }
 }
