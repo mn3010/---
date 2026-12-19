@@ -30,6 +30,7 @@ public class SensorReceiver {
             throw new IllegalArgumentException("Usage: java SensorReceiver [m5-01] [m5-02]");
         }
         SensorState state = new SensorState(expected);
+        System.out.println("Current session: " + state.session());
         HttpServer server = HttpServer.create(new InetSocketAddress("0.0.0.0", PORT), 0);
         server.createContext("/contact", exchange -> {
             if (!"POST".equals(exchange.getRequestMethod())) {
@@ -94,15 +95,27 @@ public class SensorReceiver {
         synchronized String session() { return session; }
         SensorState(Set<String> expected) { this.expected = expected; }
         synchronized boolean update(String id, long count, String reportSession) {
-            if (!session.equals(reportSession)) return false;
+            if (!session.equals(reportSession)) {
+                System.out.printf("Rejected %s count=%d reason=session_mismatch current_session=%s received_session=%s%n",
+                    id, count, session, reportSession);
+                return false;
+            }
             Long previous = reports.get(id);
-            if (previous != null) return previous.longValue() == count;
+            if (previous != null) {
+                if (previous.longValue() != count) {
+                    System.out.printf("Rejected %s count=%d reason=count_conflict previous_count=%d session=%s%n",
+                        id, count, previous, session);
+                    return false;
+                }
+                return true;
+            }
             reports.put(id, count);
             return true;
         }
         synchronized String reset() {
             reports.clear();
             session = UUID.randomUUID().toString();
+            System.out.println("Current session: " + session);
             return json();
         }
         synchronized String json() {
