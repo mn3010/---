@@ -1,4 +1,5 @@
 import type { PlayerCount } from '../utils/sensorApi'
+import { publicAsset } from '../utils/publicAsset'
 
 type Props = {
   onStart: (players: PlayerCount) => void
@@ -14,9 +15,9 @@ export default function StartScreen({ onStart, busy, transitioning, error }: Pro
 
       {/* 本体・黒目・しっぽを別レイヤーにして動かす */}
       <div className="start-cat" role="img" aria-label="ネコカン君">
-        <img src="/nekokan-tail.png" className="start-cat-tail" alt="" draggable={false} aria-hidden="true" />
+        <img src={publicAsset('nekokan-tail.png')} className="start-cat-tail" alt="" draggable={false} aria-hidden="true" />
         <img
-          src="/sipponasi.png"
+          src={publicAsset('sipponasi.png')}
           className="start-nekokankun"
           alt=""
           draggable={false}

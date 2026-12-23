@@ -10,17 +10,22 @@ import {
 } from "../utils/rankingStorage";
 
 type Props = {
-  currentEntryId: string | null;
+  currentEntry?: RankingEntry;
   onBack: () => void;
   busy?: boolean;
   error?: string;
+  demo?: boolean;
 };
 
-export default function Ranking({ currentEntryId, onBack, busy = false, error = '' }: Props) {
-  // 保存済みランキングを読み込む
-  const [rankingData] = useState<RankingEntry[]>(
-  () => getSortedRanking()
-);
+export default function Ranking({ currentEntry, onBack, busy = false, error = '', demo = false }: Props) {
+  const [rankingData] = useState(() => {
+    const entries = getSortedRanking(demo);
+    // 保存できなかった場合も、今回の結果はランキングに表示する。
+    if (currentEntry && !entries.some(entry => entry.id === currentEntry.id)) {
+      entries.push(currentEntry);
+    }
+    return entries;
+  });
 
   // スクロールしないで表示するため、実際の内容の高さから倍率を計算する
   const rankingViewportRef = useRef<HTMLDivElement>(null);
@@ -59,7 +64,7 @@ export default function Ranking({ currentEntryId, onBack, busy = false, error = 
   }, []);
 
   // 今回の体験者のID
-  const myId = currentEntryId;
+  const myId = currentEntry?.id;
 
   
   // 点数が同じ場合、今回の体験者を優先する

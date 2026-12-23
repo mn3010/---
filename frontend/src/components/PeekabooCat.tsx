@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { publicAsset } from '../utils/publicAsset'
 import './PeekabooCat.css'
 
 type Edge = 'bottom' | 'left' | 'right' | 'top'
@@ -35,8 +36,8 @@ export default function PeekabooCat() {
         className={`peekaboo-cat peekaboo-cat--${appearance.edge}`}
       >
         <div className="peekaboo-cat-art">
-          <img className="peekaboo-cat-tail" src="/nekokan-tail.png" alt="" draggable={false} />
-          <img className="peekaboo-cat-body" src="/sipponasi.png" alt="" draggable={false} />
+          <img className="peekaboo-cat-tail" src={publicAsset('nekokan-tail.png')} alt="" draggable={false} />
+          <img className="peekaboo-cat-body" src={publicAsset('sipponasi.png')} alt="" draggable={false} />
           <span className="peekaboo-pupil peekaboo-pupil-left" />
           <span className="peekaboo-pupil peekaboo-pupil-right" />
         </div>

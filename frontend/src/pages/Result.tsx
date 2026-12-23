@@ -7,21 +7,22 @@ import catTail from "../assets/cat-siri.png";
 import butterflyLeft from "../assets/left.png";
 import butterflyRight from "../assets/right.png";
 import curtainImage from "../assets/curtain.png";
-import { saveRanking } from "../utils/rankingStorage";
-
-const WHISKER_COUNT = 8;
+import { saveRanking, type RankingSaveResult } from "../utils/rankingStorage";
+import { publicAsset } from "../utils/publicAsset";
 
 type Props = {
   answer: number;
   actual: number;
   nickname: string;
-  onRanking: (entryId: string) => void;
+  demo?: boolean;
+  onRanking: (result: RankingSaveResult) => void;
 };
 
 export default function ResultScreen({
   answer,
   actual,
   nickname,
+  demo = false,
   onRanking,
 }: Props) {
   const [curtainClosing, setCurtainClosing] = useState(false);
@@ -29,35 +30,35 @@ export default function ResultScreen({
   // 予想回数と実際の接触回数の差
   const difference = Math.abs(answer - actual);
 
-  const distanceFromTarget = Math.abs(actual - WHISKER_COUNT);
-  const contactRate = Math.round((Math.max(0, WHISKER_COUNT - distanceFromTarget) / WHISKER_COUNT) * 100);
+  const largerCount = Math.max(answer, actual);
+  const score = largerCount === 0 ? 100 : Math.round((100 * Math.min(answer, actual)) / largerCount);
 
   // ランキングボタンを押したとき
   const handleRankingClick = () => {
     if (curtainClosing) return;
 
-    // 名前・接触スコア・回答値・実測値を保存
-    const newEntry = saveRanking(nickname, contactRate, answer, actual);
+    // 名前・予想のスコア・回答値・接触回数を保存
+    const result = saveRanking(nickname, score, answer, actual, demo);
 
     setCurtainClosing(true);
 
     // 幕が降りたらランキング画面に移動
     setTimeout(() => {
-      onRanking(newEntry.id);
+      onRanking(result);
     }, 1200);
   };
 
-  // 接触スコアによって称号を決定
+  // 予想のスコアによって称号を決定
   let title: string;
   let titleIcon: string;
 
-  if (contactRate >= 90) {
+  if (score >= 90) {
     title = "ひげマスター！";
     titleIcon = "👑";
-  } else if (contactRate >= 70) {
+  } else if (score >= 70) {
     title = "ひげじょうず！";
     titleIcon = "🌟";
-  } else if (contactRate >= 50) {
+  } else if (score >= 50) {
     title = "ひげみならい！";
     titleIcon = "🐱";
   } else {
@@ -67,7 +68,7 @@ export default function ResultScreen({
 
   // 既存の称号を、ネコカンくんが話す自然な語尾にする
   const catMessage =
-    contactRate < 50
+    score < 50
       ? "もういっかいやってみようニャ！"
       : `${title.replace(/[！!]+$/, "")}だニャ！`;
 
@@ -104,7 +105,7 @@ export default function ResultScreen({
 
       {/* ネコカンくんの猫耳吹き出し。GitHubに追加された透過画像を使用 */}
       <div className="result-cat-speech" role="status" aria-label={`ネコカンくん：${catMessage}`}>
-        <img src="/nekokan-hukidasi.png" alt="" draggable={false} />
+        <img src={publicAsset('nekokan-hukidasi.png')} alt="" draggable={false} />
         <span className="result-cat-speech-text" aria-hidden="true">{catMessage}</span>
       </div>
 
@@ -115,15 +116,15 @@ export default function ResultScreen({
         <span className="party-icon">🎉</span>
       </h1>
 
-      {/* 接触スコアと称号 */}
+      {/* 予想のスコアと称号 */}
       <div className="result-card">
 
         <p className="whisker-text">
-          🐱 ひげのはんのう（{WHISKER_COUNT}ほんがきじゅん）
+          🐱 よそうのせいかくさ
         </p>
 
         <div className="match-rate">
-          {contactRate}
+          {score}
           <span>%</span>
         </div>
 

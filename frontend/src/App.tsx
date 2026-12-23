@@ -2,6 +2,8 @@
 import { useState, useEffect, useRef } from 'react'
 import WindTransitionCanvas from './components/WindTransitionCanvas'
 import { getSensorStatus, resetSensorCount, startSensorSession, type PlayerCount } from './utils/sensorApi'
+import { publicAsset } from './utils/publicAsset'
+import type { RankingSaveResult } from './utils/rankingStorage'
 import StartScreen from './components/StartScreen'
 import AnswerScreen  from './components/AnswerScreen'
 import NameScreen from './components/NameScreen'
@@ -27,15 +29,16 @@ type Screen = 'start' | 'answer' | 'name' | 'result' | 'ranking'
 
 // 名前入力への遷移が終わった後に、後続画面の素材だけを先読みする。
 const preloadImages = [
-  '/sipponasi.png', '/nekokan-tail.png',
-  '/nekokan-nyuryoku-no-cat.png', '/nekokan-back.png',
+  publicAsset('sipponasi.png'), publicAsset('nekokan-tail.png'),
+  publicAsset('nekokan-nyuryoku-no-cat.png'), publicAsset('nekokan-back.png'),
   resultBackground, resultCatBody, resultCatTail,
-  resultButterflyLeft, resultButterflyRight, '/nekokan-hukidasi.png',
+  resultButterflyLeft, resultButterflyRight, publicAsset('nekokan-hukidasi.png'),
   resultCurtain, rankingBackground, rankingCat,
 ]
 
 export default function App() {
-  // 実測値の取得に成功した場合のみ結果画面へ進む。
+  const params = new URLSearchParams(window.location.search)
+  const demo = params.get('demo') === '1'
   const [actual, setActual] = useState(0)
   const [sensorBusy, setSensorBusy] = useState(false)
   const [sensorError, setSensorError] = useState('')
@@ -43,7 +46,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('start')
   const [answer, setAnswer] = useState<number | null>(null)
   const [playerName, setPlayerName] = useState('')
-  const [currentEntryId, setCurrentEntryId] = useState<string | null>(null)
+  const [rankingResult, setRankingResult] = useState<RankingSaveResult | null>(null)
   const [isWindPlaying, setIsWindPlaying] = useState(false)
   const [isPageTurning, setIsPageTurning] = useState(false)
   const pageTurnTimers = useRef<ReturnType<typeof setTimeout>[]>([])
@@ -107,7 +110,7 @@ export default function App() {
     setSensorBusy(true)
     setSensorError('')
     try {
-      await startSensorSession(players)
+      if (!demo) await startSensorSession(players)
     } catch (error) {
       console.warn('Sensor session start failed:', error)
       setSensorError('計測を準備できません。係の人に知らせて、もう一度押してください。')
@@ -180,9 +183,14 @@ export default function App() {
     setSensorBusy(true)
     setSensorError('')
     try {
-      const status = await getSensorStatus()
-      if (!status.connected || !status.recording) throw new Error('Sensor not ready')
-      setActual(status.count)
+      if (demo) {
+        // 回答を確定するたびに、3〜12回の仮の接触回数を使う。
+        setActual(3 + Math.floor(Math.random() * 10))
+      } else {
+        const status = await getSensorStatus()
+        if (!status.connected || !status.recording) throw new Error('Sensor not ready')
+        setActual(status.count)
+      }
       setScreen('result')
     } catch (error) {
       console.warn('Sensor read failed:', error)
@@ -200,10 +208,12 @@ export default function App() {
     setSensorBusy(true)
     setSensorError('')
     try {
-      const status = await resetSensorCount()
-      if (status.count !== 0 || !status.recording) throw new Error('Reset not confirmed')
+      if (!demo) {
+        const status = await resetSensorCount()
+        if (status.count !== 0 || !status.recording) throw new Error('Reset not confirmed')
+      }
       setActual(0)
-      setCurrentEntryId(null)
+      setRankingResult(null)
       returnToStart()
     } catch (error) {
       console.warn('Sensor reset failed:', error)
@@ -214,7 +224,7 @@ export default function App() {
     }
   }
 
-  if (new URLSearchParams(window.location.search).get('admin') === '1') {
+  if (params.get('admin') === '1') {
     return <AdminExport />
   }
 
@@ -225,8 +235,9 @@ export default function App() {
           answer={answer}
           actual={actual}
           nickname={playerName}
-          onRanking={(id) => {
-            setCurrentEntryId(id)
+          demo={demo}
+          onRanking={(result) => {
+            setRankingResult(result)
             setScreen('ranking')
           }}
         />
@@ -237,7 +248,15 @@ export default function App() {
   if (screen === 'ranking') {
     return (
       
-        <Ranking currentEntryId={currentEntryId} onBack={() => { void finishGameAndReturnToStart() }} busy={sensorBusy} error={sensorError} />
+        <Ranking
+          currentEntry={rankingResult?.entry}
+          onBack={() => { void finishGameAndReturnToStart() }}
+          busy={sensorBusy}
+          error={sensorError || (rankingResult?.saved === false
+            ? 'ランキングを保存できませんでした。今回の結果はこの画面で確認できます。'
+            : '')}
+          demo={demo}
+        />
       
     )
   }
@@ -280,7 +299,7 @@ export default function App() {
         )}
         {isPageTurning && (
           <img
-            src="/nekokan-back.png"
+            src={publicAsset('nekokan-back.png')}
             className="name-pull-cat"
             alt=""
             aria-hidden="true"

@@ -1,8 +1,9 @@
 import { memo, useEffect, useRef } from 'react'
+import { publicAsset } from '../utils/publicAsset'
 
 // Keep the original leaf timings/positions, but draw into a single canvas
 // rather than animating hundreds of independent DOM images.
-const sprites = ['/leaf-green.png', '/leaf-lightgreen.png', '/leaf-yellow.png']
+const sprites = ['leaf-green.png', 'leaf-lightgreen.png', 'leaf-yellow.png'].map(publicAsset)
 const COUNT = 256
 const COVER_START = 64
 const scatter = (seed: number) => {

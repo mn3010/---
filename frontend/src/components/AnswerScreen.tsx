@@ -1,4 +1,5 @@
 import PeekabooCat from './PeekabooCat'
+import { publicAsset } from '../utils/publicAsset'
 
 type Props = {
   answer: number | null
@@ -58,7 +59,7 @@ export default function AnswerScreen({
 
       {/* 背景画像 */}
       <img
-        src="/nekokan-nyuryoku-no-cat.png"
+        src={publicAsset('nekokan-nyuryoku-no-cat.png')}
         alt=""
         className="answer-background"
         draggable={false}
