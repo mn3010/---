@@ -1,0 +1,169 @@
+/* 16:9の背景と独立したネコカン君を重ねるスタート画面 */
+
+
+.start-artwork {
+  background: #b9dcb0 url('/safari-background.png') center / 100% 100% no-repeat;
+}
+
+.start-cat {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 28%;
+  aspect-ratio: 1450 / 1023;
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.start-nekokankun {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 2;
+}
+
+/* 黒目は正面が基本。たまにわずかに視線を変える */
+.start-cat-pupil {
+  position: absolute;
+  top: 30.4%;
+  width: 2.9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #16100d;
+  z-index: 3;
+  animation: start-cat-look 8s ease-in-out infinite;
+}
+.start-cat-pupil-left { left: 37.4%; }
+.start-cat-pupil-right { left: 58.1%; }
+
+/* 目の上に猫の毛色のまぶたを重ねて、短く瞬きする */
+.start-cat-eyelid {
+  position: absolute;
+  top: 25.1%;
+  width: 9.1%;
+  height: 13%;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+.start-cat-eyelid-left { left: 34.4%; }
+.start-cat-eyelid-right { left: 55.1%; }
+.start-cat-eyelid::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #ff9414;
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: start-cat-blink 5.7s linear infinite;
+}
+
+/* ユーザーが用意したしっぽ画像を本体の後ろでゆっくり揺らす */
+.start-cat-tail {
+  position: absolute;
+  left: 62%;
+  top: 31%;
+  width: 46%;
+  height: auto;
+  z-index: 0;
+  transform-origin: 24% 79%;
+  animation: start-cat-tail-wag 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes start-cat-look {
+  0%, 17%, 32%, 70%, 100% { transform: translate(0, 0); }
+  22%, 27% { transform: translate(28%, 0); }
+  75%, 80% { transform: translate(-28%, 0); }
+}
+@keyframes start-cat-blink {
+  0%, 45%, 47%, 100% { transform: scaleY(0); }
+  46% { transform: scaleY(1); }
+}
+@keyframes start-cat-tail-wag {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
+}
+
+/* 背景に描かれたスタートボタンに人数の選択肢を重ねる */
+.start-modes {
+  position: absolute;
+  inset: 77% 25% 8.5%;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2px, .4vw, 6px);
+  padding: clamp(3px, .5vw, 8px);
+  border: clamp(2px, .32vw, 5px) solid #633311;
+  border-radius: 999px;
+  background: #8c4917;
+  box-shadow: 0 4px 0 #4c2c13;
+}
+
+.start-modes button {
+  min-width: 0;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(#ffe691, #ffb648);
+  box-shadow: inset 0 0 0 2px #fff0b9;
+  color: #46210d;
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: clamp(12px, min(3.05vw, 5.5vh), 48px);
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.start-modes button + button { background: linear-gradient(#fff3be, #ffc568); }
+.start-modes button:hover:not(:disabled) { filter: brightness(1.07); }
+.start-modes button:active:not(:disabled) { filter: brightness(.92); }
+.start-modes button:disabled { cursor: wait; filter: saturate(.55); }
+.start-modes button:focus-visible {
+  outline: 3px solid #1566b0;
+  outline-offset: 1px;
+}
+
+.start-feedback {
+  position: absolute;
+  inset: auto 8% 1% 8%;
+  z-index: 7;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #fff5d8;
+  color: #46210d;
+  text-align: center;
+  font-size: clamp(12px, min(1.8vw, 3vh), 22px);
+}
+
+@media (orientation: portrait) {
+  .start-modes { inset-inline: 12%; }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-cat-pupil, .start-cat-tail, .start-cat-eyelid::after { animation: none; }
+  .start-cat-pupil { transform: translateX(0); }
+}
