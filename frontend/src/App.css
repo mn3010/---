@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap');
+
+:root{font-family:"M PLUS Rounded 1c",Meiryo,sans-serif}
+
+*,*::before,*::after{box-sizing:border-box}
+
+body{margin:0}
+
+.nekohan{min-height:100vh;background:#b9dcb0;color:#54361f;font-family:"M PLUS Rounded 1c",Meiryo,sans-serif;font-weight:700;color-scheme:light}
+
+.nekohan .page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+
+.nekohan h1,.nekohan p{margin:0}
+
+.game-screen{width:min(100%,780px);min-height:min(750px,calc(100vh - 48px));padding:30px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;border:6px solid #a56b38;border-radius:38px;background:linear-gradient(180deg,rgba(236,248,253,.89),rgba(248,247,217,.89));box-shadow:0 16px 0 rgba(92,61,30,.25),0 18px 50px rgba(39,59,22,.2)}
+
+.wood-sign{max-width:100%;padding:13px 44px;border:4px solid #9d602e;border-radius:20px;background:linear-gradient(#f4c782,#dfa35d);box-shadow:0 6px 0 #9d602e;color:#58321b;font-size:clamp(25px,4vw,42px);font-weight:900}
+
+.small-sign{font-size:clamp(15px,2.3vw,21px);padding:10px 24px}
+
+.game-title{font-size:clamp(64px,10vw,108px);line-height:1.2;color:#aa521d;letter-spacing:.08em;font-weight:900;text-shadow:3px 3px #fff, -3px -3px #fff, 0 8px #f3cb8d}
+
+.game-message{font-size:clamp(21px,3vw,30px);line-height:1.65;color:#50331e}
+
+.mascot-frame{position:relative;width:min(100%,330px);height:200px;overflow:hidden;border:5px solid #f3d39b;border-radius:36px;background:#fff5e3;box-shadow:0 6px 0 #d9ad6e}
+
+.mascot-image{width:100%;height:100%;object-fit:cover;object-position:center}
+
+.mascot-label{position:absolute;left:8px;right:8px;bottom:8px;border-radius:99px;padding:7px;background:rgba(255,248,230,.93);font-size:17px}
+
+.wood-button{min-height:74px;padding:12px 30px;border:4px solid #a56326;border-radius:999px;background:linear-gradient(#ffe39a,#ffc665);color:#5a351b;font:900 clamp(24px,3vw,32px) "M PLUS Rounded 1c",sans-serif;box-shadow:0 7px 0 #a56326;cursor:pointer}
+
+.wood-button:hover:not(:disabled){filter:brightness(1.05)}
+
+.wood-button:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 #a56326}
+
+.wood-button:disabled{opacity:.5;cursor:not-allowed}
+
+.primary-button{width:min(100%,420px)}
+
+.screen-note{font-size:18px}
+
+.question-bubble{padding:20px 42px;background:#fffdf4;border:4px solid #e9d6ad;border-radius:45% 45% 40% 40% / 35% 35% 45% 45%;font-size:clamp(27px,4vw,44px);font-weight:900;line-height:1.45}
+
+.answer-panel{width:min(100%,670px);padding:28px 24px;border:8px solid #a66b39;border-radius:32px;background:rgba(255,250,237,.97);box-shadow:0 8px 0 #764a27;display:flex;flex-direction:column;align-items:center;gap:20px}
+
+.answer-hint{font-size:clamp(18px,2.5vw,25px)}
+
+.number-grid{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+
+.number-button{min-width:0;min-height:85px;border:3px solid #d8ae78;border-radius:20px;background:#fffdf8;color:#51341e;font:900 clamp(26px,4vw,43px) "M PLUS Rounded 1c",sans-serif;box-shadow:0 5px 0 #dfc7a5;cursor:pointer}
+
+.number-button:hover{background:#fff0cc}
+
+.number-button.selected{background:#ffcc76;border-color:#aa6227;box-shadow:0 3px 0 #aa6227;transform:translateY(2px)}
+
+.selection-message{font-size:20px}
+
+.confirm-button{width:min(100%,360px)}
+
+.back-button{border:2px solid #a77e55;border-radius:999px;padding:10px 24px;background:#fff9ec;color:#68462b;font:700 18px "M PLUS Rounded 1c",sans-serif;cursor:pointer}
+
+button:focus-visible{outline:4px solid #216eac;outline-offset:4px}
+
+@media(max-width:640px){.nekohan .page{padding:12px}.game-screen{padding:20px 12px;min-height:calc(100vh - 24px);gap:16px;border-width:4px;border-radius:24px}.mascot-frame{height:170px}.number-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.number-button{min-height:68px}.answer-panel{padding:18px 12px}.question-bubble{padding:14px 20px}}
+/* タッチ時の灰色のハイライトを消す */
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}

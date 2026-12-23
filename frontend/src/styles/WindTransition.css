@@ -1,0 +1,61 @@
+/* 葉の出現数を滑らかに増やす。ワイプや壁紙は使わない */
+.wind-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: all;
+}
+.wind-leaf {
+  position: absolute;
+  left: var(--leaf-x);
+  top: var(--leaf-y);
+  width: var(--leaf-size);
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: center;
+  /* Avoid reserving a compositor layer for every leaf at once. */
+  animation-duration: var(--leaf-duration);
+  animation-delay: var(--leaf-delay);
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+.wind-leaf-scattered { animation-name: wind-scattered; }
+.wind-leaf-covering { animation-name: wind-covering; }
+@keyframes wind-scattered {
+  0% { opacity: 0; transform: translate(-22vw, -50%) rotate(var(--leaf-rotation)) scale(.8); }
+  12%, 82% { opacity: 1; }
+  100% { opacity: 0; transform: translate(120vw, calc(-50% + var(--leaf-drift))) rotate(calc(var(--leaf-rotation) + var(--leaf-spin))) scale(1); }
+}
+/* 密集部分は全て同じ水平移動。上下方向のずれを一切入れない。 */
+.wind-leaf-covering {
+  width: var(--leaf-size);
+  height: auto;
+  object-fit: contain;
+}
+/* 葉は途中で止まらず、左から右へ連続して流れる。 */
+@keyframes wind-covering {
+  0% {
+    opacity: 0;
+    transform: translate(-140vw, -50%) rotate(var(--leaf-rotation)) scale(1.15);
+  }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(125vw, -50%) rotate(calc(var(--leaf-rotation) + var(--leaf-spin))) scale(1.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wind-leaf { animation-timing-function: linear; }
+}
+
+/* Draw all leaves in one surface instead of hundreds of DOM layers. */
+.wind-transition-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

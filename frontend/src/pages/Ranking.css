@@ -1,0 +1,11 @@
+/* ランキング画面のスタイル。読み込み順は従来のCSSの優先順位を維持するため変更しないこと。
+   base: 共通 / layout: 画面配置 / stage: 幕・旧演出 / champion: 1位
+   positions: 2〜5位 / viewport: 1画面表示 / mascot: 戻るネコ / effects: お祝い・紙吹雪 */
+@import "./Ranking-base.css";
+@import "./Ranking-layout.css";
+@import "./Ranking-stage.css";
+@import "./Ranking-champion.css";
+@import "./Ranking-positions.css";
+@import "./Ranking-viewport.css";
+@import "./Ranking-mascot.css";
+@import "./Ranking-effects.css";

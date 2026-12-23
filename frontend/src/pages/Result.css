@@ -1,0 +1,574 @@
+
+.result-page {
+  height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  position: relative;
+
+  background-image: url("../assets/result-background-new.png.png");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  padding: 30px 20px;
+  text-align: center;
+  font-family: sans-serif;
+  color: #333;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.result-number {
+  text-align: left;
+  color: #777;
+  font-size: 14px;
+}
+
+.result-heading {
+  margin: 60px 0 20px;
+
+  width: 100%;
+  max-width: 900px;
+  box-sizing: border-box;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+
+  font-size: 60px;
+  line-height: 1;
+  font-weight: 900;
+  color: #ff8500;
+  white-space: nowrap;
+
+   /* 文字のまわりを白く囲む */
+  -webkit-text-stroke: 5px white;
+  paint-order: stroke fill;
+
+   /* 少し立体感をつける */
+  text-shadow: 4px 5px 0 #ffb52e;
+}
+
+.party-icon {
+  font-size: 55px;
+}
+
+.result-card {
+  width: min(700px, 90%);
+  margin-top: -20px;
+}
+
+.whisker-text {
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 18px;
+
+  font-family: "M PLUS Rounded 1c", sans-serif;
+}
+
+.match-label {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 0;
+}
+
+.match-rate {
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: 140px;
+  line-height: 1;
+  font-weight: 900;
+ 
+  /* オレンジ～黄色のグラデーション */
+  background: linear-gradient(#ff9d00, #ff6f00);
+  
+  background-clip: text;
+  -webkit-background-clip: text;
+
+  -webkit-text-fill-color: transparent;
+
+  /* 白いふち */
+  -webkit-text-stroke: 6px white;
+  paint-order: stroke fill;
+
+  /* 立体感 */
+  filter: drop-shadow(0 7px 0 #ffc44d);
+
+  margin: 20px 0;
+}
+
+.match-rate span {
+  font-size: 110px;
+  margin-left: 8px;
+}
+
+.result-score {
+  padding: 25px;
+  border-radius: 20px;
+  background-color: #fff5d9;
+}
+
+.result-score p {
+  margin: 10px 0;
+}
+
+.result-percent {
+  font-size: 64px;
+  font-weight: bold;
+  color: #f39800;
+}
+
+.result-title {
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: 48px;
+  line-height: 1.2;
+  font-weight: 900;
+
+  /* 点数と同じグラデーション */
+  background: linear-gradient(#ff9d00, #ff6f00);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  /* 立体感 */
+  filter: drop-shadow(0 4px 0 #ffc44d);
+
+  margin-top: 15px;
+}
+
+.title-area {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.title-icon {
+  font-size: 48px;
+}
+
+.result-details {
+  margin: 25px 0;
+  padding: 15px;
+  border: 2px solid #eee;
+  border-radius: 15px;
+}
+
+.result-details p {
+  margin: 10px;
+  font-size: 18px;
+}
+
+.result-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+
+  margin-top: 0px;
+}
+
+.result-buttons button {
+  padding: 16px 45px;
+
+  border: 3px solid white;
+  border-radius: 30px;
+
+  background: linear-gradient(#ffad33, #ff8500);
+
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: white;
+
+  cursor: pointer;
+
+  box-shadow: 0 5px 0 #d96d00;
+}
+
+.result-buttons button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #d96d00;
+}
+
+.answer-card {
+  margin-top: 25px;
+  text-align: center;
+}
+
+.answer-row {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.answer-item {
+  width: 220px;
+  padding: 12px 25px;
+  border-radius: 25px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* きみのこたえ */
+.answer-user {
+  background-color: #ffe4ea;
+}
+
+/* ほんとうは */
+.answer-actual {
+  background-color: #dff3ff;
+}
+
+/* 4こ・3こ */
+.answer-item strong {
+  font-size: 42px;
+  font-weight: 900;
+  margin-top: 2px;
+}
+
+/* 4こをピンク */
+.answer-user strong {
+  color: #ff3f78;
+}
+
+/* 3こを青 */
+.answer-actual strong {
+  color: #159ee4;
+}
+
+/* ○こちがい！ */
+.difference {
+  display: inline-block;
+
+  margin-top: 15px;
+  padding: 10px 45px;
+
+  background-color: #fff3b0;
+  border: 3px solid #ffd45c;
+  border-radius: 30px;
+
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: 30px;
+  font-weight: 900;
+  color: #e88900;
+
+  box-shadow: 0 4px 0 #f2c44e;
+}
+
+/* 猫全体の位置と大きさ */
+.cat {
+  position: fixed;
+
+  left: 20px;
+  bottom: 20px;
+
+  width: clamp(220px, 26vw, 480px);
+
+  z-index: 2;
+}
+
+/* 猫の胴体 */
+.cat-body {
+  position: relative;
+
+  width: 100%;
+  height: auto;
+
+  display: block;
+  z-index: 2;
+}
+
+/* しっぽ */
+.cat-tail {
+  position: absolute;
+
+  width: 50%;
+
+  right: -5%;
+  bottom: 15%;
+
+  height: auto;
+  z-index: 1;
+
+  transform-origin: bottom left;
+  animation: tail-wag 1.5s ease-in-out infinite;
+}
+
+@keyframes tail-wag {
+  0% {
+    transform: rotate(-8deg);
+  }
+
+  50% {
+    transform: rotate(10deg);
+  }
+
+  100% {
+    transform: rotate(-8deg);
+  }
+}
+
+.butterfly {
+  position: fixed;
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.butterfly-left {
+  width: clamp(150px, 15vw, 240px);
+  left: 17%;
+  top: 40%;
+}
+
+.butterfly-right {
+  width: clamp(150px, 15vw, 240px);
+  right: 16%;
+  top: 30%;
+}
+
+.stage-curtain {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100vh;
+  object-fit: cover;
+
+  z-index: 9999;
+  pointer-events: none;
+
+  /* 最初は画面の上に隠しておく */
+  transform: translateY(-105%);
+}
+
+/* ボタンを押したとき */
+.stage-curtain.curtain-drop {
+  animation: curtainFall 1.2s forwards;
+}
+
+@keyframes curtainFall {
+  0% {
+    transform: translateY(-105%);
+  }
+
+  15% {
+    transform: translateY(-100%);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+.back-to-start-button {
+  display: block;
+  margin: 30px auto;
+  padding: 15px 30px;
+  background-color: #ffcc66;
+  color: #5c3b1e;
+  border: none;
+  border-radius: 30px;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.back-to-start-button:hover {
+  background-color: #ffb84d;
+}
+
+/* 結果画面：背景の白いスペースを活用して、文字と操作を大きくする */
+body .result-page {
+  justify-content: center;
+  gap: clamp(8px, 1.7vh, 18px);
+  padding: clamp(16px, 3vh, 32px) clamp(14px, 2vw, 30px);
+  min-height: 100dvh;
+  overflow: hidden;
+}
+body .result-page .result-heading {
+  width: min(100%, 1050px);
+  max-width: none;
+  margin: 0;
+  font-size: clamp(36px, 3.7vw, 66px);
+  line-height: 1.15;
+}
+body .result-page .party-icon {
+  font-size: .8em;
+}
+body .result-page .result-card {
+  width: min(850px, 92%);
+  margin: 0;
+}
+body .result-page .whisker-text {
+  margin: 0 0 6px;
+  font-size: clamp(21px, 2vw, 34px);
+}
+body .result-page .match-rate {
+  margin: 0;
+  font-size: clamp(100px, 10.5vw, 176px);
+  line-height: 1.07;
+}
+body .result-page .match-rate span {
+  font-size: .66em;
+}
+body .result-page .result-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+body .result-page .result-title {
+  margin: 0;
+  font-size: clamp(26px, 2.8vw, 47px);
+}
+body .result-page .title-icon {
+  font-size: clamp(26px, 3vw, 46px);
+}
+body .result-page .answer-card {
+  margin: 0;
+}
+body .result-page .answer-row {
+  gap: clamp(12px, 1.7vw, 28px);
+  flex-wrap: nowrap;
+}
+body .result-page .answer-item {
+  box-sizing: border-box;
+  width: clamp(180px, 18vw, 270px);
+  padding: clamp(12px, 1.5vh, 20px) 12px;
+  font-size: clamp(19px, 1.7vw, 28px);
+}
+body .result-page .answer-item strong {
+  font-size: clamp(36px, 3.3vw, 55px);
+}
+body .result-page .difference {
+  margin-top: clamp(10px, 1.5vh, 20px);
+  padding: 10px clamp(22px, 3vw, 50px);
+  font-size: clamp(23px, 2.1vw, 36px);
+}
+body .result-page .result-buttons {
+  margin-top: 4px;
+  z-index: 5;
+}
+body .result-page .result-buttons button {
+  min-height: 70px;
+  padding: 13px clamp(28px, 3vw, 55px);
+  font-size: clamp(24px, 2.2vw, 34px);
+  border-radius: 999px;
+}
+/* 猫は左下で大きく。中央の結果やランキングボタンには被せない */
+body .result-page .cat {
+  position: absolute;
+  left: clamp(8px, 1.4vw, 24px);
+  bottom: clamp(0px, 0.8vh, 12px);
+  width: clamp(240px, 26vw, 430px);
+  pointer-events: none;
+}
+
+/* タブレット・小さい画面では縦方向の収まりを優先する */
+/* 同じタブレット向けの配置を使用し、短い画面でも内容を確認可能にする。 */
+body .result-page { gap: 7px; overflow-y: auto; }
+body .result-page .result-heading { font-size: clamp(30px, 4vw, 48px); }
+body .result-page .match-rate { font-size: clamp(90px, 10vw, 125px); }
+body .result-page .cat { width: clamp(170px, 22vw, 310px); }
+body .result-page .result-buttons button { min-height: 60px; }
+@media (max-width: 680px) {
+  body .result-page { padding: 16px 8px 28px; overflow-y: auto; }
+  body .result-page .result-heading { font-size: clamp(25px, 6vw, 37px); gap: 4px; }
+  body .result-page .whisker-text { font-size: clamp(16px, 3.7vw, 23px); }
+  body .result-page .match-rate { font-size: clamp(80px, 18vw, 120px); }
+  body .result-page .answer-row { gap: 8px; }
+  body .result-page .answer-item { width: min(44vw, 220px); font-size: clamp(15px, 3.1vw, 19px); padding: 10px 4px; }
+  body .result-page .answer-item strong { font-size: clamp(27px, 7vw, 39px); }
+  body .result-page .difference { font-size: clamp(18px, 4vw, 26px); }
+  body .result-page .result-buttons button { font-size: clamp(19px, 4.5vw, 25px); min-height: 58px; }
+  body .result-page .cat { width: clamp(120px, 28vw, 190px); left: 0; bottom: 0; }
+}
+
+
+/* 猫耳つき透過画像でネコカンくんの称号コメントを表示。
+   猫の顔の右上、中央の結果欄より左側に配置する。 */
+body .result-page .result-cat-speech {
+  position: absolute;
+  z-index: 4;
+  left: clamp(155px, 14.5vw, 260px);
+  bottom: clamp(150px, 22vh, 245px);
+  width: clamp(250px, 23vw, 390px);
+  aspect-ratio: 1670 / 941;
+  pointer-events: none;
+  transform-origin: 15% 90%;
+  animation: cat-speech-pop 600ms cubic-bezier(.16, 1.4, .36, 1) both;
+}
+body .result-page .result-cat-speech > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+body .result-page .result-cat-speech-text {
+  position: absolute;
+  inset: 20% 12% 19% 13%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #72380d;
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-weight: 900;
+  font-size: clamp(16px, 1.55vw, 26px);
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 0 #fff9eb;
+}
+@keyframes cat-speech-pop {
+  0% { opacity: 0; transform: scale(.5) translateY(16px); }
+  75% { opacity: 1; transform: scale(1.05) translateY(-3px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@media (max-width: 1100px), (max-height: 740px) {
+  body .result-page .result-cat-speech {
+    left: clamp(120px, 13vw, 180px);
+    bottom: clamp(120px, 21vh, 175px);
+    width: clamp(205px, 22vw, 285px);
+  }
+  body .result-page .result-cat-speech-text {
+    font-size: clamp(15px, 1.75vw, 20px);
+  }
+}
+@media (max-width: 680px) {
+  body .result-page .result-cat-speech {
+    left: clamp(85px, 17vw, 125px);
+    bottom: clamp(100px, 17vh, 140px);
+    width: clamp(170px, 40vw, 235px);
+  }
+  body .result-page .result-cat-speech-text {
+    font-size: clamp(13px, 3.3vw, 17px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .result-page .result-cat-speech { animation: none; }
+}
+
+/* Tablet: keep the artwork, reduce expensive compositing and continuous motion. */
+@media (pointer: coarse) {
+  body .result-page .match-rate,
+  body .result-page .result-title { filter: none; }
+  body .result-page .cat-tail { animation: tail-wag 2s ease-in-out 3; }
+  body .result-page .result-cat-speech { animation-duration: 350ms; }
+}
+body .result-page .ranking-button { touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) {
+  body .result-page .cat-tail,
+  body .result-page .result-cat-speech { animation: none; }
+}

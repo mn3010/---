@@ -1,0 +1,84 @@
+/* 回答入力画面：背景画像の上に透明ボタンを重ねる */
+/* answer-artwork のサイズと座標は Responsive.css に統一 */
+.answer-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+.answer-value {
+  position: absolute;
+  z-index: 2;
+  left: 38%;
+  top: 30.5%;
+  width: 20%;
+  height: 12%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(20px, 5vw, 80px);
+  font-weight: 900;
+  color: #47200e;
+  pointer-events: none;
+}
+.answer-hotspot {
+  appearance: none;
+  position: absolute;
+  z-index: 3;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.digit-hotspot {
+  width: 10%;
+  height: 12%;
+  transform: translate(-50%, -50%);
+  border-radius: 20%;
+}
+.clear-hotspot {
+  left: 22.5%;
+  top: 72%;
+  width: 16.5%;
+  height: 9%;
+  border-radius: 999px;
+}
+.delete-hotspot {
+  left: 61%;
+  top: 72%;
+  width: 16.5%;
+  height: 9%;
+  border-radius: 999px;
+}
+.decide-hotspot {
+  left: 68%;
+  top: 82%;
+  width: 29%;
+  height: 16%;
+  border-radius: 999px;
+}
+.answer-hotspot:active:not(:disabled) {
+  background: rgba(255, 255, 255, .25);
+}
+.answer-hotspot:focus-visible {
+  outline: 4px solid #1769bc;
+}
+.decide-hotspot:disabled {
+  cursor: not-allowed;
+}
+
+/* 左上の「もどる」イラストに重ねる透明なタッチ領域 */
+.back-hotspot {
+  left: 7.5%;
+  top: 7.5%;
+  width: 19%;
+  height: 12%;
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+}

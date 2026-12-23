@@ -1,0 +1,79 @@
+/* 展示用の共通表示領域：端末判定をせず、全画面で同じ高さを使う。 */
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+#root {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: none;
+}
+.nekohan, .nekohan .page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.nekohan .page { display: block; }
+.nekohan .page .start-artwork,
+.nekohan .page .name-artwork,
+.nekohan .page .answer-artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  transform: none;
+  overflow: hidden;
+}
+.start-artwork .start-cat { top: auto; bottom: 24%; }
+body #root .result-page,
+body #root .ranking-page {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background-size: 100% 100%;
+}
+body #root .ranking-page { max-height: none; }
+.name-responsive-ui, .answer-responsive-ui { display: none; }
+
+/* Press feedback without moving buttons or drawing outlines over background art. */
+button:not(:disabled) {
+  touch-action: manipulation;
+}
+button.name-hotspot:active:not(:disabled),
+button.answer-hotspot:active:not(:disabled) {
+  background: radial-gradient(ellipse at center, rgba(100, 60, 20, .22), transparent 72%);
+  box-shadow: none;
+}
+button.wood-button:active:not(:disabled),
+button.number-button:active:not(:disabled),
+button.back-button:active:not(:disabled),
+body .result-page button.ranking-button:active:not(:disabled) {
+  filter: brightness(.86);
+}
+body .result-page button.ranking-button:active:not(:disabled) {
+  transform: none;
+}
+.ranking-page button.ranking-cat-area:active:not(:disabled) .ranking-cat {
+  transform: none;
+  filter: brightness(.84);
+}
+.ranking-page button.ranking-cat-area:active:not(:disabled) .ranking-cat-speech {
+  background-color: #ffe3a3;
+}
+.ranking-page button.bottom-back-button:active:not(:disabled) {
+  transform: none;
+  filter: brightness(.86);
+}
+
