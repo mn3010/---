@@ -36,8 +36,8 @@ export default function CatSwarmTransition() {
               '--swarm-rotate': `${cat.angle}deg`,
             } as CSSProperties}
           >
-            <img src={publicAsset('nekokan-tail.png')} className="cat-swarm-tail" alt="" draggable={false} />
-            <img src={publicAsset('sipponasi.png')} className="cat-swarm-body" alt="" draggable={false} />
+            <img src={publicAsset('nekokan-tail.webp')} className="cat-swarm-tail" alt="" draggable={false} />
+            <img src={publicAsset('sipponasi.webp')} className="cat-swarm-body" alt="" draggable={false} />
             <span className="cat-swarm-pupil cat-swarm-pupil-left" />
             <span className="cat-swarm-pupil cat-swarm-pupil-right" />
           </div>
@@ -46,8 +46,8 @@ export default function CatSwarmTransition() {
 
       {/* 最後に巨大なネコカンくんが近づいて画面を覆う */}
       <div className="cat-swarm-giant">
-        <img src={publicAsset('nekokan-tail.png')} className="cat-swarm-tail" alt="" draggable={false} />
-        <img src={publicAsset('sipponasi.png')} className="cat-swarm-body" alt="" draggable={false} />
+        <img src={publicAsset('nekokan-tail.webp')} className="cat-swarm-tail" alt="" draggable={false} />
+        <img src={publicAsset('sipponasi.webp')} className="cat-swarm-body" alt="" draggable={false} />
         <span className="cat-swarm-pupil cat-swarm-pupil-left" />
         <span className="cat-swarm-pupil cat-swarm-pupil-right" />
       </div>

@@ -7,7 +7,7 @@
 
   position: relative;
 
-  background-image: url("../assets/result-background-new.png.png");
+  background-image: url("../assets/result-background-new.webp");
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
@@ -356,7 +356,7 @@
 
 /* ボタンを押したとき */
 .stage-curtain.curtain-drop {
-  animation: curtainFall 1.2s forwards;
+  animation: curtainFall forwards;
 }
 
 @keyframes curtainFall {

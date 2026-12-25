@@ -93,7 +93,7 @@ export default function NameScreen({ name, onChange, onConfirm, onBack, isPageTu
   return (
     <section className={`name-artwork${isPageTurning ? ' name-artwork--turning' : ''}`} onClickCapture={wakeCat}>
       <img
-        src={publicAsset('nekokan-nickname.png')}
+        src={publicAsset('nekokan-nickname.webp')}
         alt=""
         className="name-background"
         draggable={false}
@@ -101,7 +101,7 @@ export default function NameScreen({ name, onChange, onConfirm, onBack, isPageTu
 
       {/* 本体と目を同じ座標系にしてずれないようにする */}
       <div className={`nickname-cat${isPageTurning ? ' nickname-cat--hidden' : isIdle ? ' nickname-cat-idle' : ''}`} role="img" aria-label="ネコカン君">
-        <img src={publicAsset('sipponasi.png')} className="nickname-cat-body" alt="" draggable={false} />
+        <img src={publicAsset('sipponasi.webp')} className="nickname-cat-body" alt="" draggable={false} />
         <span className="nickname-pupil nickname-pupil-left" aria-hidden="true" />
         <span className="nickname-pupil nickname-pupil-right" aria-hidden="true" />
         <span className="nickname-eyelid nickname-eyelid-left" aria-hidden="true" />

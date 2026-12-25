@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, type CSSProperties } from 'react'
 import WindTransitionCanvas from './components/WindTransitionCanvas'
 import { getSensorStatus, resetSensorCount, startSensorSession, type PlayerCount } from './utils/sensorApi'
 import { publicAsset } from './utils/publicAsset'
@@ -10,14 +10,14 @@ import NameScreen from './components/NameScreen'
 import Result from './pages/Result'
 import Ranking from './pages/Ranking'
 import AdminExport from './pages/AdminExport'
-import resultBackground from './assets/result-background-new.png.png'
-import resultCatBody from './assets/cat-body.png.png'
-import resultCatTail from './assets/cat-siri.png'
-import resultButterflyLeft from './assets/left.png'
-import resultButterflyRight from './assets/right.png'
-import resultCurtain from './assets/curtain.png'
-import rankingCat from './assets/Ranking-cat.png'
-import rankingBackground from './assets/Ranking-background.png'
+import resultBackground from './assets/result-background-new.webp'
+import resultCatBody from './assets/cat-body.webp'
+import resultCatTail from './assets/cat-siri.webp'
+import resultButterflyLeft from './assets/left.webp'
+import resultButterflyRight from './assets/right.webp'
+import resultCurtain from './assets/curtain.webp'
+import rankingCat from './assets/Ranking-cat.webp'
+import rankingBackground from './assets/Ranking-background.webp'
 import './App.css'
 import './components/StartScreen.css'
 import './styles/WindTransition.css'
@@ -27,14 +27,20 @@ import './styles/PageTurnTransition.css'
 
 type Screen = 'start' | 'answer' | 'name' | 'result' | 'ranking'
 
-// 名前入力への遷移が終わった後に、後続画面の素材だけを先読みする。
-const preloadImages = [
-  publicAsset('sipponasi.png'), publicAsset('nekokan-tail.png'),
-  publicAsset('nekokan-nyuryoku-no-cat.png'), publicAsset('nekokan-back.png'),
-  resultBackground, resultCatBody, resultCatTail,
-  resultButterflyLeft, resultButterflyRight, publicAsset('nekokan-hukidasi.png'),
-  resultCurtain, rankingBackground, rankingCat,
-]
+const windDurationMs = 2500
+const pageTurnDurationMs = 1800
+
+// 先読みする素材は次の画面に限定し、画像のキャッシュ管理はブラウザに任せる。
+const nextImages: Record<Screen, string[]> = {
+  start: [publicAsset('nekokan-nickname.webp')],
+  name: [publicAsset('nekokan-nyuryoku-no-cat.webp'), publicAsset('nekokan-back.webp')],
+  answer: [
+    resultBackground, resultCatBody, resultCatTail, resultCurtain,
+    resultButterflyLeft, resultButterflyRight, publicAsset('nekokan-hukidasi.webp'),
+  ],
+  result: [rankingBackground, rankingCat],
+  ranking: [],
+}
 
 export default function App() {
   const params = new URLSearchParams(window.location.search)
@@ -52,47 +58,14 @@ export default function App() {
   const pageTurnTimers = useRef<ReturnType<typeof setTimeout>[]>([])
   const windTimers = useRef<ReturnType<typeof setTimeout>[]>([])
 
-  // ホーム画面と葉っぱの遷移中は先読みしない。
-  // 同じURLは一度だけ読み込み、失敗しても次の素材へ進む。
-  const imageCache = useRef<Map<string, HTMLImageElement>>(new Map())
-
   useEffect(() => {
-    if (screen === 'start' || isWindPlaying) return
-    let cancelled = false
-
-    async function preloadAllScreens() {
-      for (const src of new Set(preloadImages)) {
-        if (cancelled) return
-        if (imageCache.current.has(src)) continue
-
-        const img = new Image()
-        img.decoding = 'async'
-        imageCache.current.set(src, img)
-
-        try {
-          await new Promise<void>((resolve, reject) => {
-            img.onload = () => resolve()
-            img.onerror = () => reject(new Error('Image preload failed'))
-            img.src = src
-            if (img.complete && img.naturalWidth > 0) resolve()
-          })
-          if (!cancelled && typeof img.decode === 'function') {
-            await img.decode().catch(() => {})
-          }
-        } catch {
-          imageCache.current.delete(src)
-        } finally {
-          img.onload = null
-          img.onerror = null
-        }
-      }
-    }
-
-    // 名前入力への遷移完了後に開始。読み込み完了まで操作を止めない。
-    const timer = window.setTimeout(() => { void preloadAllScreens() }, 150)
-    return () => {
-      cancelled = true
-      window.clearTimeout(timer)
+    if (screen === 'start' && !isWindPlaying) return
+    if (screen === 'name' && isWindPlaying) return
+    for (const src of nextImages[screen]) {
+      const image = new Image()
+      image.fetchPriority = 'low'
+      image.decoding = 'async'
+      image.src = src
     }
   }, [screen, isWindPlaying])
 
@@ -132,13 +105,13 @@ export default function App() {
     // 密度が最大になるタイミングで背後の画面を切り替える
     windTimers.current.push(setTimeout(() => {
       setScreen('name')
-    }, 2760))
+    }, windDurationMs * 0.71))
 
     // 葉っぱが飛び去ったら演出を終了
     windTimers.current.push(setTimeout(() => {
       setIsWindPlaying(false)
       windTimers.current = []
-    }, 3900))
+    }, windDurationMs))
   }
 
   // 名前画面の猫が後ろを向き、名前入力のシートを下へ引っぱる。
@@ -157,7 +130,7 @@ export default function App() {
       setScreen('answer')
       setIsPageTurning(false)
       pageTurnTimers.current = []
-    }, 2800))
+    }, pageTurnDurationMs))
   }
 
   function cancelTransitions() {
@@ -264,7 +237,7 @@ export default function App() {
   return (
     
     <main className="nekohan" lang="ja">
-      <div className="page">
+      <div className="page" style={{ '--page-turn-duration': pageTurnDurationMs + 'ms' } as CSSProperties}>
         {screen === 'start' && (
           <StartScreen
             onStart={players => { void startGame(players) }}
@@ -299,7 +272,7 @@ export default function App() {
         )}
         {isPageTurning && (
           <img
-            src={publicAsset('nekokan-back.png')}
+            src={publicAsset('nekokan-back.webp')}
             className="name-pull-cat"
             alt=""
             aria-hidden="true"
@@ -310,7 +283,7 @@ export default function App() {
 
       {isPageTurning && <div className="page-turn-input-blocker" aria-hidden="true" />}
 
-      {isWindPlaying && <WindTransitionCanvas />}
+      {isWindPlaying && <WindTransitionCanvas durationMs={windDurationMs} />}
 
     </main>
     

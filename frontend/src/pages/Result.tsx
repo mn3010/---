@@ -2,13 +2,15 @@
 import { useState } from "react";
 import "./Result.css";
 
-import catBody from "../assets/cat-body.png.png";
-import catTail from "../assets/cat-siri.png";
-import butterflyLeft from "../assets/left.png";
-import butterflyRight from "../assets/right.png";
-import curtainImage from "../assets/curtain.png";
+import catBody from "../assets/cat-body.webp";
+import catTail from "../assets/cat-siri.webp";
+import butterflyLeft from "../assets/left.webp";
+import butterflyRight from "../assets/right.webp";
+import curtainImage from "../assets/curtain.webp";
 import { saveRanking, type RankingSaveResult } from "../utils/rankingStorage";
 import { publicAsset } from "../utils/publicAsset";
+
+const curtainDurationMs = 850;
 
 type Props = {
   answer: number;
@@ -40,12 +42,17 @@ export default function ResultScreen({
     // 名前・予想のスコア・回答値・接触回数を保存
     const result = saveRanking(nickname, score, answer, actual, demo);
 
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onRanking(result);
+      return;
+    }
+
     setCurtainClosing(true);
 
     // 幕が降りたらランキング画面に移動
     setTimeout(() => {
       onRanking(result);
-    }, 1200);
+    }, curtainDurationMs);
   };
 
   // 予想のスコアによって称号を決定
@@ -105,7 +112,7 @@ export default function ResultScreen({
 
       {/* ネコカンくんの猫耳吹き出し。GitHubに追加された透過画像を使用 */}
       <div className="result-cat-speech" role="status" aria-label={`ネコカンくん：${catMessage}`}>
-        <img src={publicAsset('nekokan-hukidasi.png')} alt="" draggable={false} />
+        <img src={publicAsset('nekokan-hukidasi.webp')} alt="" draggable={false} />
         <span className="result-cat-speech-text" aria-hidden="true">{catMessage}</span>
       </div>
 
@@ -174,6 +181,7 @@ export default function ResultScreen({
       {/* 赤い幕 */}
       <img
         src={curtainImage}
+        style={{ animationDuration: curtainDurationMs + "ms" }}
         className={`stage-curtain ${
           curtainClosing ? "curtain-drop" : ""
         }`}

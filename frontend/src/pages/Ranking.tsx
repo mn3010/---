@@ -1,8 +1,8 @@
 
 import { useState, useLayoutEffect, useRef, type CSSProperties } from "react";
 import "./Ranking.css";
-import rankingCat from "../assets/Ranking-cat.png";
-import catBody from "../assets/cat-body.png.png";
+import rankingCat from "../assets/Ranking-cat.webp";
+import catBody from "../assets/cat-body.webp";
 
 import {
   getSortedRanking,
@@ -18,14 +18,8 @@ type Props = {
 };
 
 export default function Ranking({ currentEntry, onBack, busy = false, error = '', demo = false }: Props) {
-  const [rankingData] = useState(() => {
-    const entries = getSortedRanking(demo);
-    // 保存できなかった場合も、今回の結果はランキングに表示する。
-    if (currentEntry && !entries.some(entry => entry.id === currentEntry.id)) {
-      entries.push(currentEntry);
-    }
-    return entries;
-  });
+  // 同点時の優先順位も含め、画面を開いたときに一度だけ並べる。
+  const [displayRanking] = useState(() => getSortedRanking(demo, currentEntry));
 
   // スクロールしないで表示するため、実際の内容の高さから倍率を計算する
   const rankingViewportRef = useRef<HTMLDivElement>(null);
@@ -67,21 +61,6 @@ export default function Ranking({ currentEntry, onBack, busy = false, error = ''
   const myId = currentEntry?.id;
 
   
-  // 点数が同じ場合、今回の体験者を優先する
-  const displayRanking = [...rankingData].sort((a, b) => {
-    // 点数が違う場合は高い点数が上
-    if (a.score !== b.score) {
-      return b.score - a.score;
-    }
-
-    // 同点の場合は今回の体験者を上にする
-    if (a.id === myId) return -1;
-    if (b.id === myId) return 1;
-
-    // それ以外の同点は元の順番を維持
-    return 0;
-  });
-
   // 上位5人を取得
   const topFive = displayRanking.slice(0, 5);
 

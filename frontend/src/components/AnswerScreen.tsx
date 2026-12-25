@@ -59,7 +59,7 @@ export default function AnswerScreen({
 
       {/* 背景画像 */}
       <img
-        src={publicAsset('nekokan-nyuryoku-no-cat.png')}
+        src={publicAsset('nekokan-nyuryoku-no-cat.webp')}
         alt=""
         className="answer-background"
         draggable={false}
