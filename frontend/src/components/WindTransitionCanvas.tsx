@@ -3,9 +3,9 @@ import { publicAsset } from '../utils/publicAsset'
 
 // Keep the original leaf timings/positions, but draw into a single canvas
 // rather than animating hundreds of independent DOM images.
-const sprites = ['leaf-green.png', 'leaf-lightgreen.png', 'leaf-yellow.png'].map(publicAsset)
-const COUNT = 256
-const COVER_START = 64
+const sprites = ['leaf-green.webp', 'leaf-lightgreen.webp', 'leaf-yellow.webp'].map(publicAsset)
+const COVER_START = 32
+const COUNT = COVER_START + 16 * 10
 const scatter = (seed: number) => {
   const n = Math.sin(seed * 127.1 + 78.233) * 43758.5453
   return n - Math.floor(n)
@@ -14,15 +14,14 @@ const leaves = Array.from({ length: COUNT }, (_, i) => {
   const covering = i >= COVER_START
   const index = i - COVER_START
   const col = index % 16
-  const row = Math.floor(index / 16) % 10
-  const layer = Math.floor(index / 160)
+  const row = Math.floor(index / 16)
   const progress = (i + 1) / COUNT
   const arrival = .03 + 2.05 * Math.log1p(progress * Math.expm1(5)) / 5
   return {
     image: i % sprites.length,
     covering,
-    x: covering ? (col + .5 + (scatter(i + 211) - .5) * .48 + (layer === 1 ? .3 : 0)) * .0625 : 0,
-    y: covering ? (row + .5 + (scatter(i + 223) - .5) * .4 + (layer === 1 ? .25 : 0)) * .1 : .06 + scatter(i + 17) * .88,
+    x: covering ? (col + .5 + (scatter(i + 211) - .5) * .48) * .0625 : 0,
+    y: covering ? (row + .5 + (scatter(i + 223) - .5) * .4) * .1 : .06 + scatter(i + 17) * .88,
     rotation: (scatter(i + 39) * 360 - 180) * Math.PI / 180,
     spin: (scatter(i + 51) > .5 ? 1 : -1) * (120 + scatter(i + 71) * 250) * Math.PI / 180,
     delay: arrival,
@@ -33,7 +32,7 @@ const leaves = Array.from({ length: COUNT }, (_, i) => {
 })
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
 
-const WindTransitionCanvas = memo(function WindTransitionCanvas() {
+const WindTransitionCanvas = memo(function WindTransitionCanvas({ durationMs }: { durationMs: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -50,35 +49,32 @@ const WindTransitionCanvas = memo(function WindTransitionCanvas() {
       return image
     })
 
+    // サイズはリサイズ時だけ取得し、大きいディスプレイでも描画面積を制限する。
+    const resize = () => {
+      const scale = Math.min(1, 1280 / canvas.clientWidth, 960 / canvas.clientHeight)
+      const width = Math.max(1, Math.round(canvas.clientWidth * scale))
+      const height = Math.max(1, Math.round(canvas.clientHeight * scale))
+      if (canvas.width !== width) canvas.width = width
+      if (canvas.height !== height) canvas.height = height
+    }
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
+
     const draw = (now: number) => {
       if (cancelled) return
       frame = requestAnimationFrame(draw)
-      // Limit canvas raster work to 55fps; animation still follows elapsed wall-clock time.
-      const frameInterval = 1000 / 45
-      if (lastFrame !== -Infinity && now - lastFrame < frameInterval) return
-      // Carry fractional frame time forward to maintain consistent scheduling.
-      lastFrame = lastFrame === -Infinity
-        ? now
-        : now - ((now - lastFrame) % frameInterval)
+      const frameInterval = 1000 / 30
+      if (now - lastFrame < frameInterval) return
+      lastFrame = lastFrame === -Infinity ? now : now - ((now - lastFrame) % frameInterval)
 
-      const bounds = canvas.getBoundingClientRect()
-      const w = bounds.width
-      const h = bounds.height
-      if (!w || !h) return
-      // Render at 1 physical pixel per CSS pixel to cap the canvas workload on tablets.
-      const pixelW = Math.max(1, Math.round(w))
-      const pixelH = Math.max(1, Math.round(h))
-      if (canvas.width !== pixelW || canvas.height !== pixelH) {
-        canvas.width = pixelW
-        canvas.height = pixelH
-      }
-      ctx.clearRect(0, 0, pixelW, pixelH)
-      const seconds = (now - start) / 1000
-      // CSS vw/vh in the original animation were relative to the browser viewport.
-      const vw = window.innerWidth / 100
-      const vh = window.innerHeight / 100
-      const sx = pixelW / w
-      const sy = pixelH / h
+      const w = canvas.width
+      const h = canvas.height
+      ctx.clearRect(0, 0, w, h)
+      // 元の3.8秒の軌道を、画面切り替えの時間に合わせて再生する。
+      const seconds = (now - start) / durationMs * 3.8
+      const vw = w / 100
+      const vh = h / 100
 
       for (const leaf of leaves) {
         const local = (seconds - leaf.delay) / leaf.duration
@@ -100,13 +96,16 @@ const WindTransitionCanvas = memo(function WindTransitionCanvas() {
           : (-22 + 142 * local) * vw
         const travelY = leaf.covering ? -imageH * .5 : -imageH * .5 + leaf.drift * vh * local
         const scale = leaf.covering ? 1.15 - .05 * local : .8 + .2 * local
+        const centerX = leaf.x * w + size / 2 + travelX
+        const radius = Math.hypot(size, imageH) * scale / 2
+        if (centerX < -radius || centerX > w + radius) continue
         const angle = leaf.rotation + leaf.spin * local
 
         ctx.save()
         ctx.globalAlpha = opacity
-        ctx.translate((leaf.x * w + size / 2 + travelX) * sx, (leaf.y * h + imageH / 2 + travelY) * sy)
+        ctx.translate(centerX, leaf.y * h + imageH / 2 + travelY)
         ctx.rotate(angle)
-        ctx.scale(scale * sx, scale * sy)
+        ctx.scale(scale, scale)
         ctx.drawImage(image, -size / 2, -imageH / 2, size, imageH)
         ctx.restore()
       }
@@ -114,9 +113,10 @@ const WindTransitionCanvas = memo(function WindTransitionCanvas() {
     frame = requestAnimationFrame(draw)
     return () => {
       cancelled = true
+      observer.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [])
+  }, [durationMs])
 
   return (
     <div className="wind-transition" aria-hidden="true">

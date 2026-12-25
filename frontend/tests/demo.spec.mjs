@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { readdir } from 'node:fs/promises'
+import { readdir, stat } from 'node:fs/promises'
 import { resolve, sep } from 'node:path'
 import { text } from 'node:stream/consumers'
 import { fileURLToPath } from 'node:url'
@@ -14,6 +14,7 @@ const legacyEntry = { id: 'old-score', name: 'きゅうきろく', score: 100, c
 async function serveBuild(page, mount, { simulateSensor = false } = {}) {
   const files = new Set(await readdir(dist, { recursive: true }))
   const missingFiles = []
+  const requestedImages = new Set()
   const apiCalls = []
 
   await page.route('**/*', async route => {
@@ -39,14 +40,21 @@ async function serveBuild(page, mount, { simulateSensor = false } = {}) {
 
     const relativePath = url.pathname === mount ? 'index.html' : url.pathname.slice(mount.length)
     if (url.pathname.startsWith(mount) && files.has(relativePath.split('/').join(sep))) {
-      return route.fulfill({ path: resolve(dist, relativePath) })
+      const path = resolve(dist, relativePath)
+      if (request.resourceType() === 'image') requestedImages.add(path)
+      return route.fulfill({ path })
     }
 
     missingFiles.push(url.pathname)
     return route.fulfill({ status: 404 })
   })
 
-  return { apiCalls, missingFiles }
+  // 通信速度に左右されず、要求された画像の合計サイズを検査する。
+  async function imageBytes() {
+    const images = await Promise.all([...requestedImages].map(file => stat(file)))
+    return images.reduce((sum, file) => sum + file.size, 0)
+  }
+  return { apiCalls, missingFiles, imageBytes }
 }
 
 async function enterAnswer(page, name, answer) {
@@ -76,7 +84,7 @@ function rankingRecords(page, key) {
 }
 
 test('サブディレクトリ配信で演出付きのデモが完走し、実機APIを呼ばない', async ({ page }) => {
-  const { apiCalls, missingFiles } = await serveBuild(page, subdirectory)
+  const { apiCalls, missingFiles, imageBytes } = await serveBuild(page, subdirectory)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const demoUrl = `${origin}${subdirectory}?demo=1`
   await page.goto(demoUrl)
@@ -93,9 +101,15 @@ test('サブディレクトリ配信で演出付きのデモが完走し、実�
   const iconUrl = new URL(manifest.icons[0].src, manifestUrl)
   expect(await page.evaluate(async url => (await fetch(url)).ok, iconUrl.href)).toBe(true)
 
-  const leaf = page.waitForResponse(response => response.url() === `${origin}${subdirectory}leaf-green.png`)
+  await page.waitForLoadState('networkidle')
+  expect(await imageBytes()).toBeLessThan(500_000)
+
+  const leaf = page.waitForResponse(response => response.url() === `${origin}${subdirectory}leaf-green.webp`)
   await page.getByRole('button', { name: 'ひとりであそぶ' }).click()
   expect((await leaf).ok()).toBe(true)
+  await expect(page.locator('.wind-transition')).toHaveCount(0)
+  await page.waitForLoadState('networkidle')
+  expect(await imageBytes()).toBeLessThan(1_000_000)
   await enterAnswer(page, 'ねこ', 5)
   const actual = Number((await page.locator('.answer-actual strong').textContent()).replace('こ', ''))
   expect(actual).toBeGreaterThanOrEqual(3)
@@ -105,6 +119,8 @@ test('サブディレクトリ配信で演出付きのデモが完走し、実�
   await openRanking(page, 'ねこ')
   await expect(page.locator('.ranking-name')).toHaveText([/ねこ/])
   await expect(page.locator('.my-ranking .ranking-score')).toHaveText(`${score}てん`)
+  await page.waitForLoadState('networkidle')
+  expect(await imageBytes()).toBeLessThan(2_000_000)
   const saved = await rankingRecords(page, demoKey)
   expect(saved).toEqual([legacyEntry, expect.objectContaining({ name: 'ねこ', answer: 5, actual, score, scoreRule: 'prediction' })])
   expect(await rankingRecords(page, realKey)).toEqual([])

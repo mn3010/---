@@ -36,8 +36,8 @@ export default function PeekabooCat() {
         className={`peekaboo-cat peekaboo-cat--${appearance.edge}`}
       >
         <div className="peekaboo-cat-art">
-          <img className="peekaboo-cat-tail" src={publicAsset('nekokan-tail.png')} alt="" draggable={false} />
-          <img className="peekaboo-cat-body" src={publicAsset('sipponasi.png')} alt="" draggable={false} />
+          <img className="peekaboo-cat-tail" src={publicAsset('nekokan-tail.webp')} alt="" draggable={false} />
+          <img className="peekaboo-cat-body" src={publicAsset('sipponasi.webp')} alt="" draggable={false} />
           <span className="peekaboo-pupil peekaboo-pupil-left" />
           <span className="peekaboo-pupil peekaboo-pupil-right" />
         </div>

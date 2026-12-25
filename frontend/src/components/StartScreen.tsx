@@ -15,9 +15,9 @@ export default function StartScreen({ onStart, busy, transitioning, error }: Pro
 
       {/* 本体・黒目・しっぽを別レイヤーにして動かす */}
       <div className="start-cat" role="img" aria-label="ネコカン君">
-        <img src={publicAsset('nekokan-tail.png')} className="start-cat-tail" alt="" draggable={false} aria-hidden="true" />
+        <img src={publicAsset('nekokan-tail.webp')} className="start-cat-tail" alt="" draggable={false} aria-hidden="true" />
         <img
-          src={publicAsset('sipponasi.png')}
+          src={publicAsset('sipponasi.webp')}
           className="start-nekokankun"
           alt=""
           draggable={false}

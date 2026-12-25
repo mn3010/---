@@ -85,17 +85,19 @@ export function saveRanking(
   }
 }
 
-// 現行ルールの記録を点数が高い順に並べる
-export function getSortedRanking(demo = false): RankingEntry[] {
-  return loadRanking(demo)
-    .filter(entry => entry.scoreRule === PREDICTION_SCORE_RULE)
-    .sort((a, b) => {
-      if (b.score !== a.score) {
-        return b.score - a.score;
-      }
-
-      return a.createdAt - b.createdAt;
-    });
+// 同点は今回の体験者を優先し、それ以外は登録時刻順に並べる。
+export function getSortedRanking(demo = false, currentEntry?: RankingEntry): RankingEntry[] {
+  const entries = loadRanking(demo).filter(entry => entry.scoreRule === PREDICTION_SCORE_RULE);
+  // 保存できない場合も今回の結果を表示する。
+  if (currentEntry && !entries.some(entry => entry.id === currentEntry.id)) {
+    entries.push(currentEntry);
+  }
+  return entries.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.id === currentEntry?.id) return -1;
+    if (b.id === currentEntry?.id) return 1;
+    return a.createdAt - b.createdAt;
+  });
 }
 
 // 展示終了後などに記録をリセットする
